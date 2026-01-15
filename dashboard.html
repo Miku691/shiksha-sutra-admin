@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ShikshaSutra Admin</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: { brand: { 50: '#f0fdfa', 500: '#14b8a6', 600: '#0d9488', 900: '#134e4a' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-glass {
+            background: linear-gradient(180deg, #134e4a 0%, #115e59 100%);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- SHARED COMPONENTS (Sidebar) ---
+        // --- SHARED COMPONENTS (Sidebar) ---
+        const Sidebar = ({ active, isOpen, onClose }) => {
+            const menuItems = [
+                { id: 'dashboard', label: 'Dashboard', href: 'dashboard.html', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg> },
+                { id: 'students', label: 'Students', href: 'students.html', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg> },
+                { id: 'lectures', label: 'Video Library', href: 'lectures_list.html', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> },
+                { id: 'live', label: 'Live Class', href: 'live_class.html', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg> },
+            ];
+
+            return (
+                <>
+                    {/* Mobile Backdrop */}
+                    <div
+                        className={`fixed inset-0 z-20 bg-black/50 backdrop-blur-sm transition-opacity md:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                        onClick={onClose}
+                    />
+
+                    <aside className={`w-64 sidebar-glass text-white flex flex-col shadow-2xl h-screen fixed left-0 top-0 z-30 transition-transform duration-300 md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                        <div className="p-6 border-b border-teal-800/30 relative">
+                            {/* Close Button for Mobile */}
+                            <button onClick={onClose} className="absolute top-4 right-4 md:hidden text-teal-200 hover:text-white">
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+
+                            <div className="flex flex-col items-center text-center">
+                                <img src="logo/shiksha-sutra.jpeg" alt="Logo" className="w-24 h-24 rounded-2xl shadow-lg mb-4 object-cover border-2 border-white/10" />
+                                <span className="text-2xl font-bold tracking-tight">ShikshaSutra</span>
+                                <p className="text-sm text-teal-200 mt-1 uppercase tracking-wider font-semibold">Admin Portal</p>
+                            </div>
+                        </div>
+                        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+                            {menuItems.map(item => (
+                                <a key={item.id} href={item.href} className={`block w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all ${active === item.id ? 'bg-white/20 shadow-lg backdrop-blur-sm' : 'hover:bg-white/10 text-teal-100'}`}>
+                                    {item.icon}
+                                    <span className="font-medium">{item.label}</span>
+                                </a>
+                            ))}
+                        </nav>
+                        <div className="p-4 border-t border-teal-800/30">
+                            <a href="index.html" onClick={() => localStorage.removeItem('shiksha_user')} className="block w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/10 text-teal-100 transition-all">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                                <span>Sign Out</span>
+                            </a>
+                        </div>
+                    </aside>
+                </>
+            );
+        };
+
+        // --- TOAST COMPONENT ---
+        const Toast = ({ messages, removeToast }) => (
+            <div className="fixed top-4 right-4 z-50 flex flex-col space-y-2">
+                {messages.map(msg => (
+                    <div key={msg.id} className={`flex items-center p-4 mb-4 text-gray-500 bg-white rounded-lg shadow-2xl border-l-4 ${msg.type === 'success' ? 'border-green-500' : 'border-blue-500'} animate-[slideIn_0.3s_ease-out]`} role="alert">
+                        <div className={`inline-flex items-center justify-center flex-shrink-0 w-8 h-8 ${msg.type === 'success' ? 'text-green-500 bg-green-100' : 'text-blue-500 bg-blue-100'} rounded-lg`}>
+                            {msg.type === 'success' ? (
+                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z" /></svg>
+                            ) : (
+                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM10 15a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1-4a1 1 0 0 1-2 0V6a1 1 0 0 1 2 0v5Z" /></svg>
+                            )}
+                        </div>
+                        <div className="ml-3 text-sm font-normal">{msg.text}</div>
+                        <button onClick={() => removeToast(msg.id)} type="button" className="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex h-8 w-8">
+                            <span className="sr-only">Close</span>
+                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 0 1 1.414 0L10 8.586l4.293-4.293a1 1 0 1 1 1.414 1.414L11.414 10l4.293 4.293a1 1 0 0 1-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L8.586 10 4.293 5.707a1 1 0 0 1 0-1.414Z" /></svg>
+                        </button>
+                    </div>
+                ))}
+            </div>
+        );
+
+        const CalendarWidget = () => {
+            const [currentDate, setCurrentDate] = useState(new Date(2026, 0, 1)); // Start Jan 2026
+            const [events, setEvents] = useState([
+                { date: '2026-01-15', type: 'holiday', label: 'Makar Sankranti' },
+                { date: '2026-01-26', type: 'holiday', label: 'Republic Day' },
+                { date: '2026-01-20', type: 'birthday', label: "Aarav's B'day" },
+                { date: '2026-01-24', type: 'exam', label: 'Math Exam' }
+            ]);
+            const [modalOpen, setModalOpen] = useState(false);
+            const [selectedDate, setSelectedDate] = useState(null);
+            const [selectedEvent, setSelectedEvent] = useState(null);
+            const [newEventLabel, setNewEventLabel] = useState("");
+            const [newEventType, setNewEventType] = useState("holiday");
+
+            const getDaysInMonth = (date) => new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+            const getFirstDayOfMonth = (date) => new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+
+            const changeMonth = (offset) => {
+                const newDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + offset, 1);
+                setCurrentDate(newDate);
+            };
+
+            const handleDayClick = (day) => {
+                const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const existingEvent = events.find(e => e.date === dateStr);
+
+                setSelectedDate(dateStr);
+                if (existingEvent) {
+                    setSelectedEvent(existingEvent);
+                    setNewEventLabel(existingEvent.label);
+                    setNewEventType(existingEvent.type);
+                } else {
+                    setSelectedEvent(null);
+                    setNewEventLabel("");
+                    setNewEventType("holiday");
+                }
+                setModalOpen(true);
+            };
+
+            const saveEvent = () => {
+                if (!newEventLabel.trim()) return;
+
+                if (selectedEvent) {
+                    setEvents(events.map(e => e.date === selectedDate ? { ...e, label: newEventLabel, type: newEventType } : e));
+                } else {
+                    setEvents([...events, { date: selectedDate, type: newEventType, label: newEventLabel }]);
+                }
+                setModalOpen(false);
+            };
+
+            const deleteEvent = () => {
+                if (selectedEvent) {
+                    setEvents(events.filter(e => e.date !== selectedDate));
+                    setModalOpen(false);
+                }
+            };
+
+            const daysInMonth = getDaysInMonth(currentDate);
+            const firstDay = getFirstDayOfMonth(currentDate);
+            const monthName = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+            const getEventColor = (type) => {
+                switch (type) {
+                    case 'holiday': return 'bg-red-50 text-red-700 border-red-100';
+                    case 'birthday': return 'bg-purple-50 text-purple-700 border-purple-100';
+                    case 'exam': return 'bg-blue-50 text-blue-700 border-blue-100';
+                    default: return 'bg-gray-50 text-gray-700 border-gray-100';
+                }
+            };
+
+            return (
+                <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col h-full">
+                    {/* Header */}
+                    <div className="flex justify-between items-center mb-6">
+                        <h3 className="text-lg font-bold text-gray-800">School Calendar</h3>
+                        <div className="flex items-center space-x-4">
+                            <div className="flex space-x-2">
+                                <button onClick={() => changeMonth(-1)} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+                                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
+                                </button>
+                                <span className="text-sm font-semibold text-gray-700 w-32 text-center">{monthName}</span>
+                                <button onClick={() => changeMonth(1)} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+                                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Grid */}
+                    <div className="flex-1">
+                        <div className="grid grid-cols-7 mb-2 text-center">
+                            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                                <div key={day} className="text-xs font-semibold text-gray-400 uppercase tracking-wider py-1">{day}</div>
+                            ))}
+                        </div>
+                        <div className="grid grid-cols-7 gap-2">
+                            {[...Array(firstDay)].map((_, i) => <div key={`empty-${i}`} className="h-24 bg-transparent"></div>)}
+                            {[...Array(daysInMonth)].map((_, i) => {
+                                const day = i + 1;
+                                const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                                const event = events.find(e => e.date === dateStr);
+
+                                return (
+                                    <div
+                                        key={day}
+                                        onClick={() => handleDayClick(day)}
+                                        className={`h-24 border rounded-xl p-2 relative group transition-all hover:shadow-md cursor-pointer ${event ? 'bg-white hover:bg-gray-50' : 'bg-gray-50/30 hover:bg-white border-gray-100'}`}
+                                    >
+                                        <span className={`text-sm font-semibold ${event ? 'text-gray-800' : 'text-gray-500'}`}>{day}</span>
+                                        {event && (
+                                            <div className={`mt-2 text-[10px] font-medium p-1.5 rounded-md border leading-tight ${getEventColor(event.type)}`}>
+                                                {event.label}
+                                            </div>
+                                        )}
+                                        {/* Hover Add Icon */}
+                                        {!event && (
+                                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="bg-brand-50 text-brand-600 rounded-full p-1 shadow-sm">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Modal */}
+                    {modalOpen && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-[fadeIn_0.2s_ease-out]">
+                            <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 transform transition-all scale-100">
+                                <h3 className="text-lg font-bold text-gray-800 mb-4">{selectedEvent ? 'Edit Event' : 'Add Event'} <span className="text-gray-400 text-sm font-normal ml-2">{selectedDate}</span></h3>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Event Name</label>
+                                        <input
+                                            type="text"
+                                            value={newEventLabel}
+                                            onChange={(e) => setNewEventLabel(e.target.value)}
+                                            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all"
+                                            placeholder="Ex: Math Exam"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Event Type</label>
+                                        <select
+                                            value={newEventType}
+                                            onChange={(e) => setNewEventType(e.target.value)}
+                                            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all"
+                                        >
+                                            <option value="holiday">Holiday</option>
+                                            <option value="exam">Exam</option>
+                                            <option value="birthday">Birthday</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div className="flex gap-3 mt-6">
+                                        <button onClick={saveEvent} className="flex-1 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition-colors">Save</button>
+                                        {selectedEvent && (
+                                            <button onClick={deleteEvent} className="px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg font-medium transition-colors">Delete</button>
+                                        )}
+                                        <button onClick={() => setModalOpen(false)} className="px-4 py-2 bg-gray-100 text-gray-600 hover:bg-gray-200 rounded-lg font-medium transition-colors">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const Dashboard = () => {
+            const chartRef1 = useRef(null);
+            const chartRef2 = useRef(null);
+            const [notificationsOpen, setNotificationsOpen] = useState(false);
+            const [profileOpen, setProfileOpen] = useState(false);
+            const [toasts, setToasts] = useState([]);
+            const [sidebarOpen, setSidebarOpen] = useState(false);
+            const [currentDate, setCurrentDate] = useState("");
+
+            useEffect(() => {
+                const date = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+                setCurrentDate(date.toLocaleDateString('en-GB', options));
+            }, []);
+
+            const addToast = (text, type = 'success') => {
+                const id = Date.now();
+                setToasts(prev => [...prev, { id, text, type }]);
+                setTimeout(() => removeToast(id), 3000);
+            };
+
+            const removeToast = (id) => {
+                setToasts(prev => prev.filter(t => t.id !== id));
+            };
+
+            useEffect(() => {
+                const ctx2 = document.getElementById('chart-subjects')?.getContext('2d');
+                if (!ctx2) return;
+
+
+
+                if (chartRef2.current) chartRef2.current.destroy();
+                chartRef2.current = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Math', 'Science', 'English', 'History'],
+                        datasets: [{ data: [35, 25, 20, 20], backgroundColor: ['#14b8a6', '#f59e0b', '#6366f1', '#ec4899'] }]
+                    },
+                    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+                });
+
+                // Welcome Toast on Load
+                setTimeout(() => addToast("Welcome back, Pranav!", 'info'), 1000);
+            }, []);
+
+            return (
+                <div className="flex min-h-screen">
+                    <Toast messages={toasts} removeToast={removeToast} />
+                    <Sidebar active="dashboard" isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+                    <main className="flex-1 md:ml-64 p-8 animate-fade-in">
+                        {/* Header */}
+                        {/* Header */}
+                        <header className="mb-8 flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                            <div className="flex items-center">
+                                {/* Hamburger Menu */}
+                                <button
+                                    onClick={() => setSidebarOpen(true)}
+                                    className="mr-4 md:hidden p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+                                </button>
+
+                                <div>
+                                    <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
+                                    <p className="text-sm text-gray-500 hidden sm:block">{currentDate}</p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center space-x-6">
+                                {/* Upcoming Schedule Badge */}
+                                <div className="hidden lg:flex items-center bg-brand-50 text-brand-700 px-3 py-1.5 rounded-lg text-sm font-medium">
+                                    <span className="w-2 h-2 rounded-full bg-brand-500 mr-2 animate-pulse"></span>
+                                    Next Class: Calculus (10:00 AM)
+                                </div>
+
+                                {/* Notifications */}
+                                <div className="relative">
+                                    <button onClick={() => setNotificationsOpen(!notificationsOpen)} className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                                        <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                                    </button>
+
+                                    {notificationsOpen && (
+                                        <div className="absolute right-0 mt-3 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden z-50 animate-[fadeIn_0.2s_ease-out]">
+                                            <div className="p-4 border-b border-gray-100 font-semibold text-gray-800 flex justify-between">
+                                                <span>Notifications</span>
+                                                <span className="text-xs text-brand-600 cursor-pointer hover:underline">Mark all read</span>
+                                            </div>
+                                            <div className="max-h-64 overflow-y-auto">
+                                                {[
+                                                    { title: "Homework Submitted", desc: "Aarav submitted Math HW", time: "2 min ago", icon: "📝" },
+                                                    { title: "System Update", desc: "Maintenance scheduled", time: "1 hr ago", icon: "⚠️" },
+                                                    { title: "New Sign-up", desc: "Rohan Singh joined", time: "3 hrs ago", icon: "👤" },
+                                                ].map((n, i) => (
+                                                    <div key={i} className="p-4 hover:bg-gray-50 flex items-start space-x-3 cursor-pointer transition-colors border-b border-gray-50 last:border-0">
+                                                        <span className="text-xl">{n.icon}</span>
+                                                        <div>
+                                                            <p className="text-xs font-bold text-gray-800">{n.title}</p>
+                                                            <p className="text-xs text-gray-500">{n.desc}</p>
+                                                            <p className="text-[10px] text-gray-400 mt-1">{n.time}</p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="p-2 bg-gray-50 text-center text-xs font-semibold text-gray-500 cursor-pointer hover:text-gray-800">
+                                                View All Notification History
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Profile Dropdown */}
+                                <div className="relative">
+                                    <div onClick={() => setProfileOpen(!profileOpen)} className="flex items-center space-x-3 cursor-pointer group">
+                                        <div className="text-right hidden md:block">
+                                            <p className="text-sm font-semibold text-gray-800 group-hover:text-brand-600 transition-colors">Pranav Kumar</p>
+                                            <p className="text-xs text-gray-500">Teacher</p>
+                                        </div>
+                                        <div className="w-10 h-10 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold shadow-md ring-2 ring-transparent group-hover:ring-brand-200 transition-all">PK</div>
+                                    </div>
+
+                                    {profileOpen && (
+                                        <div className="absolute right-0 mt-3 w-56 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden z-50 animate-[fadeIn_0.2s_ease-out]">
+                                            <div className="p-4 border-b border-gray-100 bg-gray-50">
+                                                <p className="text-sm font-bold text-gray-800">Pranav Kumar</p>
+                                                <p className="text-xs text-gray-500">pranav@shikshasutra.com</p>
+                                            </div>
+                                            <nav className="p-2 space-y-1">
+                                                <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg">My Profile</a>
+                                                <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg">Settings</a>
+                                                <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg">Help Center</a>
+                                                <div className="border-t border-gray-100 my-1"></div>
+                                                <a href="index.html" onClick={() => localStorage.removeItem('shiksha_user')} className="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg">Sign Out</a>
+                                            </nav>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </header>
+
+                        {/* Stats Cards */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            {[
+                                { label: 'Total Students', val: '1,245', color: 'bg-blue-50 text-blue-600' },
+                                { label: 'Active Lectures', val: '48', color: 'bg-teal-50 text-teal-600' },
+                                { label: 'Course Completion', val: '86%', color: 'bg-purple-50 text-purple-600' }
+                            ].map((stat, i) => (
+                                <div key={i} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center space-x-4 hover:shadow-md transition-shadow">
+                                    <div className={`p-4 rounded-xl ${stat.color}`}>
+                                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" /></svg>
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-gray-500">{stat.label}</p>
+                                        <p className="text-2xl font-bold text-gray-800">{stat.val}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Main Charts Area */}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                            <CalendarWidget />
+
+                            {/* Schedule Widget */}
+                            <div className="space-y-6">
+                                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Subject Distribution</h3>
+                                    <div className="min-h-[200px] relative flex items-center justify-center">
+                                        <canvas id="chart-subjects"></canvas>
+                                    </div>
+                                </div>
+
+                                <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white p-6 rounded-2xl shadow-lg relative overflow-hidden flex flex-col">
+                                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                                        <svg className="w-24 h-24" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" /></svg>
+                                    </div>
+                                    <h3 className="text-lg font-bold mb-4 relative z-10 flex items-center">
+                                        Upcoming Classes
+                                        <span className="ml-2 px-2 py-0.5 bg-white/20 text-xs rounded-full">3 Today</span>
+                                    </h3>
+                                    <div className="space-y-3 relative z-10 flex-1">
+                                        {[
+                                            { time: "10:00 AM", title: "Calculus II", class: "Class 12", color: "bg-white/20" },
+                                            { time: "02:00 PM", title: "Physics Lab", class: "Class 11", color: "bg-white/10" },
+                                            { time: "04:30 PM", title: "Doubt Session", class: "Class 10", color: "bg-white/5" },
+                                        ].map((c, i) => (
+                                            <div key={i} className={`flex items-center p-3 rounded-xl backdrop-blur-md border border-white/10 transition-transform hover:scale-[1.02] cursor-pointer ${c.color}`}>
+                                                <div className="mr-3 font-mono text-xs font-bold opacity-80 bg-black/20 px-2 py-1 rounded">{c.time}</div>
+                                                <div>
+                                                    <p className="font-bold text-sm leading-tight">{c.title}</p>
+                                                    <p className="text-xs opacity-70 mt-0.5">{c.class}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <button className="mt-5 w-full py-2.5 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl text-sm transition-all border border-white/20 backdrop-blur-sm shadow-sm flex items-center justify-center group">
+                                        View Full Schedule
+                                        <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Recent Activity Sections */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Student Preview */}
+                            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h3 className="text-lg font-bold text-gray-800">Recent Students</h3>
+                                    <a href="students.html" className="text-sm font-semibold text-brand-600 hover:underline">View All</a>
+                                </div>
+                                <div className="space-y-4">
+                                    {[
+                                        { name: "Aarav Patel", class: "10th", status: "Active" },
+                                        { name: "Isha Sharma", class: "12th", status: "Active" },
+                                        { name: "Rohan Singh", class: "9th", status: "Inactive" },
+                                    ].map((s, i) => (
+                                        <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                            <div className="flex items-center space-x-3">
+                                                <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xs font-bold">
+                                                    {s.name.charAt(0)}
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-semibold text-gray-800">{s.name}</p>
+                                                    <p className="text-xs text-gray-500">{s.class}</p>
+                                                </div>
+                                            </div>
+                                            <span className={`px-2 py-1 text-xs rounded-full ${s.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                                                {s.status}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Video Preview */}
+                            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h3 className="text-lg font-bold text-gray-800">Recent Videos</h3>
+                                    <a href="lectures_list.html" className="text-sm font-semibold text-brand-600 hover:underline">View All</a>
+                                </div>
+                                <div className="space-y-4">
+                                    {[
+                                        { title: "Intro to Calculus", subject: "Math", views: "1.2k" },
+                                        { title: "Newton's Laws", subject: "Physics", views: "890" },
+                                        { title: "Macbeth Analysis", subject: "English", views: "1.1k" },
+                                    ].map((v, i) => (
+                                        <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                            <div className="flex items-center space-x-3">
+                                                <div className="h-8 w-12 bg-gray-200 rounded-md overflow-hidden">
+                                                    <img src={`https://placehold.co/100x60/e2e8f0/94a3b8?text=${v.subject.charAt(0)}`} className="w-full h-full object-cover" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-semibold text-gray-800 truncate max-w-[150px]">{v.title}</p>
+                                                    <p className="text-xs text-brand-600 font-medium">{v.subject}</p>
+                                                </div>
+                                            </div>
+                                            <span className="text-xs text-gray-500 flex items-center">
+                                                <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0sz"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                                {v.views}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+
+</html>
